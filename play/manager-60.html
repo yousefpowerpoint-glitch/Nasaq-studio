@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161616">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>مدير لـ 60 ثانية</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400..700&display=swap">
+<style>
+/* VOICE occasion: a fast game-show round on an iPad at a student booth, with a queue watching
+   IDEA urgent memos landing on the new manager's desk while a stopwatch runs
+   PICTURE the memo card with three big decision buttons beside a large stopwatch ring and the running total
+   COLOUR one fixed world: ink #161616, alarm red #e23b2e, memo paper #fbfbf5, gold #f2c230, green #1f9d6b for good calls
+   TYPE Readex Pro with system Arabic fallbacks, so it works offline
+   LAYOUT tablet landscape: memo right, clock column left; portrait and phone: slim clock bar on top, memo below
+   FLOW play first, name only if you reach today's top 10; the end screen returns itself to the next player */
+:root{color-scheme:dark;--ink:#161616;--ink2:#222;--red:#e23b2e;--paper:#fbfbf5;--gold:#f2c230;--ok:#1f9d6b;--mid:#e0a100;--mut:#a9a9a2;--f:"Readex Pro","Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:17px/1.6 var(--f);overflow-x:clip;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{min-height:100%;display:grid;grid-template-rows:auto 1fr;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;white-space:nowrap;background:none;border:0;padding:4px 0;color:#fff}
+.logo svg{width:34px;height:37px;color:var(--red);flex:none}
+.logo i{font-style:normal;color:var(--red)}
+.tag{color:var(--mut);font-size:14px;white-space:nowrap}
+.scr{display:none}
+.scr.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:24px;min-height:68px;padding:0 36px}
+.btn:active{transform:translateY(2px)}
+.btn.alt{background:#2b2b2b;font-size:18px;min-height:56px}
+.btn.go{width:100%;min-height:92px;font-size:clamp(30px,3.6vw,40px);border-radius:18px;box-shadow:0 10px 0 -2px #8f1f16}
+/* start */
+.start{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;max-width:1180px;margin:2vh auto 0}
+.hero h1{font-size:clamp(40px,6.4vw,76px);line-height:1.05;margin:0 0 14px;font-weight:700}
+.hero h1 i{font-style:normal;color:var(--red)}
+.hero p{color:#d6d6d0;font-size:clamp(18px,2vw,21px);margin:0 0 20px;max-width:38ch}
+.rules{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rules li{background:var(--ink2);border-radius:12px;padding:12px 14px;font-size:15px;color:#d6d6d0}
+.rules b{display:block;font-size:26px;line-height:1.2}
+.rules b,#stk,.rev em,.flash bdi{direction:ltr;unicode-bidi:isolate}
+.g3{color:#57d69c}.g1{color:#ffc94d}.gm{color:#ff7a70}.gx{color:var(--gold)}
+.beat{display:flex;align-items:center;gap:14px;background:#2a2410;border:1.5px solid #5a4a12;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.beat b{font-size:40px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.beat span{color:#e9e1c4;font-size:17px;line-height:1.4}
+.beat small{display:block;color:var(--mut);font-size:14px}
+.panel{background:var(--ink2);border-radius:16px;padding:18px 20px}
+.panel h2{font-size:20px;margin:0 0 6px}
+.lb{list-style:none;margin:0;padding:0;counter-reset:r}
+.lb li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #333;counter-increment:r}
+.lb li::before{content:counter(r);font-weight:700;color:var(--gold)}
+.lb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li small{display:block;color:var(--mut);font-size:13px}
+.lb li em{font-style:normal;font-weight:700;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb li.me{background:#3a2a14;margin-inline:-10px;padding-inline:10px;border-radius:8px}
+.empty{color:var(--mut);font-size:15px;margin:6px 0 0}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;min-height:40px;padding:0 4px}
+/* countdown */
+.cd{display:grid;place-items:center;min-height:70vh}
+.cd b{font-size:clamp(140px,30vw,300px);line-height:1;color:var(--red);font-weight:700}
+.cd p{color:var(--mut);margin:0;font-size:20px;text-align:center}
+/* play */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,26%);gap:clamp(16px,2.5vw,32px);align-items:start;max-width:1280px;margin:0 auto}
+.side{display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:12px}
+.clock{position:relative;width:100%;max-width:280px;aspect-ratio:1/1.08}
+.clock svg{width:100%;height:100%;display:block}
+.sec{position:absolute;inset:14% 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sec b{font-size:clamp(52px,7vw,92px);line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.sec span{color:var(--red);font-weight:600;font-size:16px}
+.late .sec b{color:var(--red)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:280px}
+.stat{background:var(--ink2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:14px}
+.stat.stk{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 10px}
+.stat.stk b{font-size:24px}
+.stat.stk.hot{background:var(--gold);color:var(--ink)}
+.stat.stk.hot span{color:var(--ink);font-weight:700}
+.memo{position:relative;background:var(--paper);color:var(--ink);border-radius:16px;padding:clamp(18px,3vw,34px);box-shadow:0 12px 0 -4px #000}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:4px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+.mh b{font-size:16px}
+.chip{background:var(--red);color:#fff;border-radius:99px;padding:3px 14px;font-size:15px;white-space:nowrap}
+.q{font-size:clamp(24px,3vw,36px);line-height:1.4;font-weight:600;margin:6px 0 20px;min-height:2.8em}
+.opts{display:grid;gap:12px}
+.opt{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:14px;text-align:start;background:#fff;color:var(--ink);border:2.5px solid #dcdcd3;border-radius:14px;padding:10px 14px;min-height:78px;font-size:clamp(18px,2vw,22px);line-height:1.4;font-weight:500;transition:opacity .2s}
+.opt .l{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+.opt:active{transform:scale(.99)}
+.locked .opt{opacity:.4;pointer-events:none}
+.opt.pick3{border-color:var(--ok);background:#e3f6ec}
+.opt.pick1{border-color:var(--mid);background:#fff4d8}
+.opt.pickm{border-color:var(--red);background:#fde3e0}
+.opt.best{border-color:var(--ok)}
+.flash{position:absolute;inset:auto 0 50%;transform:translateY(50%);display:flex;justify-content:center;pointer-events:none;opacity:0}
+.flash b{background:var(--ok);color:#fff;font-size:clamp(30px,4vw,44px);padding:10px 28px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.flash.f1 b{background:var(--mid)}
+.flash.fm b{background:var(--red)}
+.flash.fx b{background:var(--gold);color:var(--ink)}
+.flash.show{opacity:1}
+body.hurry::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 10px var(--red),inset 0 0 140px rgba(226,59,46,.5);z-index:5}
+/* end */
+.end{max-width:1180px;margin:0 auto}
+.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.big{background:var(--red);border-radius:20px;padding:clamp(18px,2.4vw,28px) clamp(20px,3vw,34px);position:relative;overflow:hidden}
+.big small{font-size:18px;color:#ffd9d4}
+.big .tot{font-size:clamp(80px,10vw,128px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.big .rk{font-size:clamp(26px,3.4vw,38px);font-weight:700;margin-top:6px}
+.big p{margin:6px 0 0;color:#ffe3df}
+.place{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ink2);border-radius:14px;padding:14px 18px;margin-top:12px}
+.place b{font-size:28px;white-space:nowrap}
+.place b em{font-style:normal;color:var(--gold)}
+.place span{color:var(--mut);font-size:16px}
+.nm{background:#2a2410;border:2px solid var(--gold);border-radius:14px;padding:14px 16px;margin-top:12px;display:none}
+.nm.on{display:block}
+.nm label{display:block;font-weight:700;font-size:20px;color:var(--gold);margin-bottom:8px}
+.nm .row{display:flex;gap:10px;flex-wrap:wrap}
+.nm input{flex:1 1 12em;font-size:22px;padding:0 16px;min-height:64px;border-radius:12px;border:2px solid #5a4a12;background:#1d1d1d;color:#fff;user-select:text;-webkit-user-select:text}
+.nm input:focus{border-color:var(--gold);outline:0}
+.nm .btn{min-height:64px;font-size:22px;background:var(--gold);color:var(--ink)}
+.nm p{margin:8px 0 0;color:#e9e1c4;font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.nums div{background:var(--ink2);border-radius:12px;padding:12px;text-align:center}
+.nums b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.acts .btn{flex:1 1 auto}
+#again{flex:2 1 auto;min-height:84px;font-size:28px}
+.nm.done .row,.nm.done p{display:none}
+.nm.done label{margin:0}
+.nx{font-variant-numeric:tabular-nums;opacity:.8;font-size:.8em}
+.rev{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:12px}
+.rev li{background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 16px;border-inline-start:8px solid var(--red);font-size:15px;line-height:1.55}
+.rev li.p1{border-color:var(--mid)}
+.rev li.ok{border-color:var(--ok)}
+.rev b{display:block;font-size:16px;margin-bottom:4px}
+.rev .y{display:block}
+.rev .y em{font-style:normal;font-weight:700;white-space:nowrap}
+.rev .bst{display:block;color:#0c6b45;font-weight:600}
+.rev small{display:block;color:#666;margin-top:4px}
+.h3{font-size:22px;margin:26px 0 0}
+/* host overlay */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:9;padding:max(16px,env(safe-area-inset-top)) 16px 16px}
+.ov.on{display:block}
+.gd{background:var(--paper);color:var(--ink);border-radius:16px;max-width:980px;margin:0 auto;max-height:100%;overflow:auto;padding:clamp(18px,3vw,32px);user-select:text;-webkit-user-select:text}
+.gd h2{margin:0 0 4px;font-size:28px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gd h3{margin:22px 0 6px;font-size:19px}
+.gd p,.gd li{font-size:16px}
+.gd ol{padding-inline-start:1.4em;margin:0}
+.gd ol li{margin-bottom:6px}
+.gd .x{background:var(--ink);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-size:16px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin-top:10px}
+.set>div{background:#fff;border:1px solid #e3e2da;border-radius:12px;padding:12px 14px}
+.set b{display:block;font-size:15px;margin-bottom:8px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button,.hb{min-height:44px;min-width:64px;border-radius:99px;border:1.5px solid #bbb;background:#fff;color:var(--ink);font-size:15px;padding:0 14px}
+.pills button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.hb.danger{border-color:#b3261e;color:#b3261e}
+.gd .hint{background:#fff4d1;border-radius:10px;padding:10px 14px;font-size:15px;margin-top:10px}
+@media(max-width:820px){.start,.res{grid-template-columns:minmax(0,1fr)}.play{grid-template-columns:minmax(0,1fr)}.side{order:-1;flex-direction:row;justify-content:space-between;position:static}.clock{width:130px;flex:none}.stats{max-width:none;flex:1}.sec b{font-size:40px}.sec span{font-size:13px}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rules li{display:flex;gap:10px;align-items:center}.rules b{font-size:22px;min-width:2.2em}.tag{display:none}.stats{grid-template-columns:1fr 1fr}.stat b{font-size:26px}.stat.stk b{font-size:20px}.opt{min-height:64px;grid-template-columns:40px minmax(0,1fr)}.opt .l{width:36px;height:36px}.btn.go{min-height:80px}}
+@media(prefers-reduced-motion:no-preference){.late .clock{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.03)}}body.hurry::after{animation:hp 1s ease-in-out infinite}@keyframes hp{50%{opacity:.45}}.flash{transition:opacity .15s}.memo.in{animation:slide .25s ease-out}@keyframes slide{from{transform:translateX(-24px);opacity:.3}}.stat.stk.hot{animation:pl .8s ease-in-out infinite}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sw" viewBox="0 0 100 110"><rect x="40" y="0" width="20" height="9" rx="3" fill="currentColor"/><rect x="46" y="8" width="8" height="10" fill="currentColor"/><rect x="80" y="20" width="9" height="13" rx="2" fill="currentColor" transform="rotate(45 84 26)"/><circle cx="50" cy="62" r="40" fill="none" stroke="currentColor" stroke-width="9"/><path d="M50 62 V36" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="62" r="6" fill="currentColor"/></symbol></svg>
+<div class="app">
+  <header class="top">
+    <button class="logo" id="logo" type="button" aria-label="مدير لـ 60 ثانية. ضغطة طويلة تفتح إعدادات المضيف"><svg><use href="#sw"/></svg><span>مدير لـ <i>60</i> ثانية</span></button>
+    <span class="tag">قسم إدارة الأعمال</span>
+  </header>
+  <main>
+    <section class="scr on" id="s-start">
+      <div class="start">
+        <div class="hero">
+          <h1>عندك <i>60</i> ثانية.<br>كم قرار صح تاخذ؟</h1>
+          <p>مشاكل حقيقية من مشاريع صغيرة، وحدة ورا الثانية. كل الخيارات تبان صح، بس واحد بس قرار مدير.</p>
+          <ul class="rules">
+            <li><b class="g3">+3</b>قرار مدير</li>
+            <li><b class="g1">+1</b>قرار مقبول</li>
+            <li><b class="gm">−2</b>قرار يخسّر</li>
+            <li><b class="gx">×2</b>3 صح ورا بعض</li>
+          </ul>
+          <div class="beat" id="beat"><b id="topS">—</b><span id="topT">ما أحد لعب اليوم للحين.<small>كن أول مدير على اللوحة.</small></span></div>
+          <button class="btn go" id="goBtn" type="button">ابدأ</button>
+        </div>
+        <div class="panel">
+          <h2>لوحة شرف اليوم</h2>
+          <ol class="lb" id="lb1"></ol><p class="empty" id="lbe1">اللوحة فاضية. أول لاعب يصير رقم 1.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scr" id="s-count"><div class="cd"><div><b id="cdn">3</b><p>جاهز يا مدير؟</p></div></div></section>
+
+    <section class="scr" id="s-play">
+      <div class="play">
+        <article class="memo" id="memo">
+          <div class="mh"><b id="mnum">مذكرة عاجلة رقم 1</b><span class="chip" id="cat"></span></div>
+          <p class="q" id="q"></p>
+          <div class="opts" id="opts"></div>
+          <div class="flash" id="flash"><b id="flt"></b></div>
+        </article>
+        <div class="side">
+          <div class="clock" id="clock">
+            <svg viewBox="0 0 200 216" aria-hidden="true"><rect x="86" y="0" width="28" height="14" rx="4" fill="#fbfbf5"/><rect x="94" y="12" width="12" height="14" fill="#fbfbf5"/><rect x="160" y="30" width="14" height="20" rx="3" fill="#fbfbf5" transform="rotate(45 167 40)"/><circle cx="100" cy="120" r="94" fill="#fbfbf5"/><circle cx="100" cy="120" r="78" fill="none" stroke="#f6d3ce" stroke-width="11"/><circle id="arc" cx="100" cy="120" r="78" fill="none" stroke="#e23b2e" stroke-width="11" stroke-linecap="round" transform="rotate(-90 100 120)" stroke-dasharray="490.1" stroke-dashoffset="0"/><g id="ticks"></g></svg>
+            <div class="sec"><b id="secs">60</b><span>ثانية</span></div>
+          </div>
+          <div class="stats"><div class="stat"><b id="sc">0</b><span>النقاط</span></div><div class="stat"><b id="cnt">0</b><span>القرارات</span></div><div class="stat stk" id="stkBox"><span id="stkL">سلسلة</span><b id="stk">0</b></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scr" id="s-end">
+      <div class="end">
+        <div class="res">
+          <div>
+            <div class="big"><small id="who">انتهى الوقت</small><div class="tot" id="tot">0</div><div class="rk" id="rk"></div><p id="rkp"></p></div>
+            <div class="place"><b>ترتيبك اليوم: <em id="pl">1</em></b><span id="pl2"></span></div>
+            <div class="nm" id="nmBox">
+              <label for="nm" id="nmL">دخلت العشرة الأوائل! اكتب اسمك للوحة الشرف</label>
+              <div class="row"><input id="nm" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="اسمك"><button class="btn" id="nmSave" type="button">حفظ</button></div>
+              <p id="nmP">بعدها اكتب نفس الاسم على لوحة الشرف الكبيرة.</p>
+            </div>
+            <div class="nums"><div><b id="n1">0</b><span>قرارات</span></div><div><b id="n2">0</b><span>قرار مدير</span></div><div><b id="n3">0</b><span>أطول سلسلة</span></div></div>
+          </div>
+          <div>
+            <div class="acts"><button class="btn" id="again" type="button">اللاعب الجاي <span class="nx" id="nx"></span></button><button class="btn alt" id="revBtn" type="button">وين غلطت؟</button></div>
+            <div class="panel"><h2>لوحة شرف اليوم</h2><ol class="lb" id="lb2"></ol><p class="empty" id="lbe2">ما في نتائج.</p></div>
+          </div>
+        </div>
+        <h3 class="h3" id="revH">القرارات اللي خسّرتك نقاط</h3>
+        <ul class="rev" id="rev"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="gdt">
+  <div class="gd">
+    <h2 id="gdt">إعدادات المضيف <button class="x" id="gx" type="button">رجوع للعبة</button></h2>
+    <p>هذي الصفحة للفريق بس. تنفتح بضغطة طويلة (ثانية) على شعار الساعة فوق.</p>
+    <div class="set">
+      <div><b>مدة الجولة</b><div class="pills" id="durs"><button type="button" data-d="30">30 ث</button><button type="button" data-d="60">60 ث</button><button type="button" data-d="90">90 ث</button></div></div>
+      <div><b>الصوت</b><div class="pills" id="snds"><button type="button" data-s="1">يعمل</button><button type="button" data-s="0">مطفي</button></div></div>
+      <div><b>الشاشة</b><button class="hb" id="fs" type="button">ملء الشاشة</button></div>
+      <div><b>لوحة الشرف</b><button class="hb danger" id="clr" type="button">تصفير لوحة اليوم</button></div>
+    </div>
+    <h3>كيف تمشي الجولة</h3>
+    <ol>
+      <li>اللاعب يجلس ويضغط «ابدأ» على طول. ما يكتب اسمه في البداية.</li>
+      <li>60 ثانية قرارات. 3 قرارات مدير ورا بعض تضاعف النقاط، والغلط ينقّص.</li>
+      <li>تطلع النتيجة واللقب و«ترتيبك اليوم». لو دخل العشرة الأوائل، يكتب اسمه ويحفظ.</li>
+      <li>يكتب نفس الاسم والنقاط على ورقة لاصقة ويلصقها في سطره على لوحة الشرف الكبيرة، واللي تحته ينزلون.</li>
+      <li>«وين غلطت؟» يوريه القرار الأفضل. اشرح له قرار واحد بس، والطابور ينتظر.</li>
+      <li>الشاشة ترجع لحالها للاعب الجاي بعد 30 ثانية بدون لمس.</li>
+    </ol>
+    <h3>الألقاب والجوائز</h3>
+    <p>30 وفوق: رئيس تنفيذي (شهادة) · 18 إلى 29: مدير عام · 8 إلى 17: مدير قسم (ستيكر) · أقل من 8: متدرب واعد. وكل لاعب ياخذ بطاقة النتيجة.</p>
+    <h3>تجهيز الآيباد</h3>
+    <ol>
+      <li>افتح الرابط في Safari، ثم مشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتحها من الأيقونة.</li>
+      <li>الإعدادات ← إمكانية الوصول ← «الوصول الموجّه»، عشان الآيباد يقفل على اللعبة.</li>
+      <li>طفّ القفل التلقائي للشاشة، والسطوع عالي، والصوت متوسط.</li>
+      <li>لا تحدّث الصفحة يوم الفعالية. لوحة الشرف محفوظة في الآيباد نفسه، صفّرها بعد التجربة وقبل الفعالية.</li>
+    </ol>
+    <div class="hint">نصيحة: الصبح، واحد من الفريق يلعب جولة ويحفظ باسم «الفريق». كذا أول اللاعبين عندهم رقم يكسرونه.</div>
+  </div>
+</div>
+
+<script>
+{
+// [category, situation, best (+3), acceptable (+1), trap (−2), concept, course, optional scores for numeric questions]
+const D=[
+['العمليات','المقهى خلص منه الحليب الساعة 10 الصبح، والطابور طويل.','ترسل أحد يشتري وتعرض بدائل','تبيع اللي ما يحتاج حليب بس','توقّف الطابور لين يوصل الحليب','خطة الطوارئ والمخزون','إدارة العمليات'],
+['العمليات','الكهرباء انطفت في محل الطباعة أيام الامتحانات.','تشغّل المولد وتنظّم الطلبات بالدور','تاخذ الطلبات وتسلّمها بكرة','تشغّل المولد وترفع السعر مؤقتاً','إدارة الأزمات وثقة العميل','إدارة العمليات'],
+['الموارد البشرية','أشطر موظف عندك تأخر ثالث مرة هذا الأسبوع.','تكلمه على انفراد وتعرف السبب','ترسل له إنذار مكتوب رسمي','تتغاضى عنه لأنه أشطر واحد','العدالة والتحفيز','إدارة الموارد البشرية'],
+['خدمة العملاء','عميل كتب عنك تقييم سيء في قروب فيه 500 طالب.','تتواصل معه خاص وتحل مشكلته','ترد في القروب باعتذار عام','ترد في القروب وتوضح غلطه','إدارة السمعة','إدارة علاقات العملاء'],
+['المالية','مورّد يعطيك خصم 30% لو اشتريت بكل فلوسك.','تفاوض على الخصم مع دفعات','تشتري كمية تكفيك شهر بس','تشتري بكل الفلوس، الخصم كبير','التدفق النقدي','الإدارة المالية'],
+['ريادة الأعمال','صاحبك يشتي يشاركك بنص رأس المال، بدون عقد.','توافق بعقد يحدد الحصص والأدوار','تاخذ فلوسه قرض بدل شراكة','توافق بدون عقد، الثقة تكفي','عقد الشراكة','ريادة الأعمال'],
+['الأخلاقيات','المحاسب يقترح تخفي جزء من الأرباح عن شريكك.','ترفض وتراجع الحسابات مع شريكك','ترفض وتغيّر المحاسب بهدوء','توافق مؤقتاً لين تسدّد ديونك','الشفافية والحوكمة','أخلاقيات الأعمال'],
+['القيادة','تشتغل 16 ساعة كل يوم في مشروعك وتعبت.','تدرّب موظف وتفوّض له مهام','تقلّل ساعات الدوام شوي','توظّف أحد وتراجع كل شغله','التفويض','مبادئ الإدارة'],
+['العمليات','الجامعة طلبت 300 وجبة لبكرة، وقدرتك 150.','تسوي 150 وتتعاون مع مطبخ موثوق','تقبل 150 وتعتذر عن الباقي','تقبل الـ300 والفريق يسهر الليل','الطاقة الإنتاجية','إدارة العمليات'],
+['الموارد البشرية','وظيفة وحدة: قريبك مستواه متوسط، وغريب أشطر بوضوح.','توظّف الأشطر وتشرح لقريبك','تسوي مقابلة ثانية للاثنين','توظّف قريبك، الثقة أهم','التوظيف على الكفاءة','إدارة الموارد البشرية'],
+['المالية','ربحت هذا الشهر أكثر من المتوقع.','جزء احتياطي، وجزء للتطوير','توزّعه مكافآت على الفريق','توسّع فوراً على هذا الربح','الاحتياطي وإعادة الاستثمار','الإدارة المالية'],
+['التسويق','منتجك الجديد ما أحد اشتراه أول أسبوع.','تسأل العملاء ليش وتعدّل','تزيد الإعلان أسبوع ثاني','تنزّل السعر للنص فوراً','بحوث التسويق','بحوث التسويق'],
+['الموارد البشرية','موظفين اثنين متخاصمين، والشغل واقف.','تسمع الطرفين وتوضّح المهام','تنقل واحد لقسم ثاني','تتركهم يحلونها بينهم','إدارة النزاعات','السلوك التنظيمي'],
+['المالية','ما تعرف هل مشروعك رابح أو خسران.','تسجّل كل دخل وصرف يومياً','تحسبها آخر كل شهر تقريباً','تشوف رصيد الحساب، يكفي مؤشر','المحاسبة الأساسية','مبادئ المحاسبة'],
+['خدمة العملاء','عميل يبغى يرجّع منتج، ومدة الإرجاع خلصت أمس.','تقبل هالمرة وتوضح السياسة','تعطيه رصيد بدل الفلوس','ترفض، السياسة تمشي على الكل','ولاء العميل','إدارة علاقات العملاء'],
+['التسويق','تشتي تفتح محل عصائر.','تدرس المنطقة: مين يمر ومتى','تفتح جنب الجامعة مباشرة','تختار أرخص إيجار تلقاه','دراسة السوق','دراسة الجدوى'],
+['القيادة','فريقك عنده فكرة تخالف رأيك.','تسمعها وتجربها على نطاق صغير','تطلب منهم دراسة مكتوبة أول','تمشي برأيك، المسؤولية عليك','القيادة التشاركية','السلوك التنظيمي'],
+['المالية','عملاء يشترون بالدَّين وما يسددون.','تحدد سقف للدين ومواعيد سداد','توقف الدين عن الكل','تزيد لهم الدين عشان يرجعون','إدارة الذمم','الإدارة المالية'],
+['العمليات','المخزن مليان بضاعة ما تنباع.','تسوي عرض وتوقف طلب الصنف','تخزنها لين يجي موسمها','تطلب كمية أكبر عشان الخصم','إدارة المخزون','إدارة العمليات'],
+['الأخلاقيات','مورّد يعرض عليك هدية عشان تختاره.','ترفض وتختار بالسعر والجودة','تاخذها وتبلّغ شريكك فيها','تاخذها، قرارك بيكون عادل','تضارب المصالح','أخلاقيات الأعمال'],
+['التسويق','باقي 3 أيام على افتتاح محلك.','عرض افتتاح لأول 50 عميل','تنشر صور المحل في حساباتك','تفتح وتخلي الناس يكتشفونك','الترويج','مبادئ التسويق'],
+['الموارد البشرية','موظف جديد يغلط كثير أول أسبوع.','تعطيه تدريب ومتابعة قريبة','تعطيه دليل مكتوب يقراه','تفصله، أول أسبوع يبيّن كل شي','التدريب والتطوير','إدارة الموارد البشرية'],
+['ريادة الأعمال','مشروعك نجح، وجاك عرض تفتح فرع ثاني.','تتأكد إن الأول يمشي بدونك','تدرس موقع الفرع شهرين','تفتح فوراً وأنت في القمة','التوسع المدروس','الإدارة الاستراتيجية'],
+['خدمة العملاء','عميل غاضب يصرخ قدام الزبائن.','تهدّيه وتاخذه جنب وتسمعه','تخلي موظف يتعامل معه','تطلب منه يطلع لين يهدأ','التعامل مع الشكاوى','إدارة علاقات العملاء'],
+['المالية','تشتي تحدد سعر منتجك الجديد.','تحسب التكلفة وتشوف السوق','تحط نفس سعر المنافس','تسعّر رخيص جداً عشان تنتشر','التسعير','المحاسبة الإدارية'],
+['القيادة','لازم تقرر بسرعة، والمعلومات ناقصة.','تقرر بالمتاح وتحدد متى تراجع','تستشير شخص خبير بسرعة','تنتظر لين تكتمل المعلومات','اتخاذ القرار','مبادئ الإدارة'],
+['التسويق','منافس فتح جنبك ونفس منتجك أرخص بـ20%.','تبرز ميزة ما عنده وتسوّقها','تسوي خصم لمدة أسبوعين','تنزّل سعرك لنفس سعره','الميزة التنافسية','الإدارة الاستراتيجية'],
+['المالية','تشتري القطعة بـ6 وتبيعها بـ10، والإيجار 400 بالشهر. كم قطعة تبيع عشان ما تخسر؟','100 قطعة','40 قطعة','67 قطعة','نقطة التعادل','مبادئ المحاسبة',[3,-2,-2]],
+['الموارد البشرية','أشطر موظف عندك طلب زيادة، وإلا بيروح لمنافس.','تقارن بالسوق وتربطها بأهداف','توافق فوراً عشان ما يروح','ترفض عشان الباقين ما يطلبون','التعويضات والتحفيز','إدارة الموارد البشرية'],
+['العمليات','طلبات التوصيل تتأخر كل يوم وقت الغداء.','تقيس وين يتأخر الطلب بالضبط','توظّف سائق زيادة طول اليوم','تكتب للعملاء وقت توصيل أطول','عنق الزجاجة','إدارة العمليات'],
+['المالية','مشروعك رابح على الورق، بس الكاش دايماً ناقص.','تقصّر مدة تحصيل فلوسك من العملاء','تاخذ قرض قصير يغطي النقص','تبيع بالآجل أكثر عشان تزيد المبيعات','التدفق النقدي','الإدارة المالية'],
+['التسويق','ميزانيتك 500 ريال، ومنتجك للطلاب بس.','إعلان ممول يستهدف طلاب جامعتك','لوحة إعلان قدام بوابة الجامعة','إعلان ممول يوصل لأكبر عدد','الاستهداف وتجزئة السوق','التسويق الرقمي'],
+['ريادة الأعمال','عندك فكرة تطبيق، وصاحبك مبرمج ومتحمس.','تسألون 30 طالب هل بيدفعون فيه','تدوّرون مستثمر قبل أي خطوة','تبنون التطبيق كامل وبعدين تسوّقون','التحقق من الفكرة','ريادة الأعمال'],
+['القيادة','فريقك ضيّع موعد تسليم مهم لعميل.','تتحمل قدام العميل وتراجع مع الفريق','تعتذر للعميل وتطلب مهلة','تحدد المقصّر وتحاسبه قدام الكل','المسؤولية القيادية','السلوك التنظيمي'],
+['المالية','اشتريت بضاعة بـ1000 وبعتها بـ1250. كم نسبة ربحك على التكلفة؟','25%','20%','125%','نسبة الربح وهامش الربح','مبادئ المحاسبة',[3,-2,-2]],
+['خدمة العملاء','عميل دائم اشتكى من غلط في طلبه، وهو محق.','تصلّح الغلط فوراً وتعوّضه بشي بسيط','تعطيه خصم على طلبه الجاي','تشرح له سبب الغلط بالتفصيل','استرداد الخدمة','إدارة علاقات العملاء'],
+['المالية','عندك 2000 ريال، وصرفت 30% منها على الإعلان. كم باقي معك؟','1400 ريال','600 ريال','1700 ريال','إعداد الميزانية','الإدارة المالية',[3,-2,-2]],
+['التسويق','إعلان كلّفك 300 ريال وجاب 60 عميل. كم كلّفك العميل الواحد؟','5 ريال','6 ريال','20 ريال','تكلفة اكتساب العميل','التسويق الرقمي',[3,-2,-2]],
+['القيادة','عندك 5 مهام اليوم، ووقتك يكفي 3 بس.','ترتّبها حسب الأهمية والاستعجال','تبدأ بالأسهل عشان تخلص أسرع','تحاول تسوي الخمس بنفس الوقت','إدارة الوقت والأولويات','مبادئ الإدارة'],
+['الأخلاقيات','منتجك تقييماته قليلة، وصاحبك يقترح تقييمات وهمية.','تطلب من عملائك الحقيقيين يقيّمون','تعطي خصم مقابل تقييم صادق','كم تقييم وهمي بس للبداية','المصداقية في التسويق','أخلاقيات الأعمال']
+];
+const P=[3,1,-2],L=['أ','ب','ج'],IDLE=30,TOP=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const C=490.1,arc=$('arc'),clock=$('clock'),memo=$('memo');
+let tk='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?86:83,r2=90;tk+=`<line x1="${(100+r1*Math.sin(a)).toFixed(1)}" y1="${(120-r1*Math.cos(a)).toFixed(1)}" x2="${(100+r2*Math.sin(a)).toFixed(1)}" y2="${(120-r2*Math.cos(a)).toFixed(1)}" stroke="#161616" stroke-opacity="${i%5?.25:.7}" stroke-width="${i%5?1:2}"/>`;}
+$('ticks').innerHTML=tk;
+let dur=60,deck=[],cur=null,score=0,picks=[],t0=0,raf=0,running=false,busy=false,shown=0,lastTick=99,sound=true,ac=null,myId=0,wake=null,streak=0,maxStreak=0,idle=IDLE,idleIv=0,saved=false;
+try{const sd=localStorage.getItem('m60-dur');if(sd)dur=+sd;const ss=localStorage.getItem('m60-snd');if(ss==='0')sound=false;}catch(e){}
+function syncSettings(){document.querySelectorAll('#durs button').forEach(b=>b.classList.toggle('on',+b.dataset.d===dur));document.querySelectorAll('#snds button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===sound));}
+syncSettings();
+function screen(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+function tone(f,d,type,vol){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(vol||.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function setClock(s){$('secs').textContent=Math.ceil(s);arc.setAttribute('stroke-dashoffset',(C*(1-s/dur)).toFixed(1));const late=running&&s<=10;clock.classList.toggle('late',late);document.body.classList.toggle('hurry',late);}
+function setStreak(){const hot=streak>=3;$('stk').textContent=hot?'×2':streak;$('stkL').textContent=hot?'سلسلة! النقاط':'سلسلة';$('stkBox').classList.toggle('hot',hot);}
+function deal(){if(!deck.length)deck=shuf(D.map((_,i)=>i));const d=D[deck.pop()],sc=d[7]||P;const o=shuf([0,1,2].map(k=>({t:d[2+k],p:sc[k],k})));cur={d,o,at:performance.now()};shown++;
+ $('mnum').textContent=`مذكرة عاجلة رقم ${shown}`;$('cat').textContent=d[0];$('q').textContent=d[1];
+ $('opts').innerHTML=o.map((x,j)=>`<button class="opt" type="button" data-j="${j}"><span class="l">${L[j]}</span><span>${esc(x.t)}</span></button>`).join('');
+ memo.classList.remove('in');void memo.offsetWidth;memo.classList.add('in','locked');busy=true;setTimeout(()=>{if(running){memo.classList.remove('locked');busy=false;}},650);}
+function pick(j){if(!running||busy||!cur)return;busy=true;const x=cur.o[j],isBest=x.k===0;let pts=x.p;
+ if(isBest){streak++;if(streak>=3)pts=x.p*2;maxStreak=Math.max(maxStreak,streak);}else streak=0;
+ score+=pts;picks.push({d:cur.d,c:x.t,p:x.p,pts,best:isBest});
+ const btn=$('opts').children[j];btn.classList.add(isBest?'pick3':x.p>0?'pick1':'pickm');
+ if(!isBest){const bi=cur.o.findIndex(y=>y.k===0);$('opts').children[bi].classList.add('best');}
+ const dbl=isBest&&pts>x.p,f=$('flash');
+ f.className='flash show'+(dbl?' fx':isBest?'':x.p>0?' f1':' fm');
+ $('flt').innerHTML=`<bdi>${pts>0?'+':'−'}${Math.abs(pts)}</bdi> ${dbl?'سلسلة <bdi>×2</bdi>':isBest?'قرار مدير':x.p>0?'مقبول':'يخسّر'}`;
+ if(dbl){tone(1046,.12);setTimeout(()=>tone(1397,.18),90);}else tone(isBest?1046:x.p>0?660:200,x.p<0?.35:.18,x.p<0?'square':'sine');
+ $('sc').textContent=score;$('cnt').textContent=picks.length;setStreak();
+ setTimeout(()=>{f.className='flash';if(running)deal();},isBest?550:900);}
+function loop(){const s=Math.max(0,dur-(performance.now()-t0)/1000);setClock(s);const c=Math.ceil(s);if(c<=10&&c>0&&c<lastTick){lastTick=c;tone(c<=5?1000:760,.07,'sine',c<=5?.3:.16);}if(s<=0){finish();return;}raf=requestAnimationFrame(loop);}
+async function keepAwake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen');}catch(e){}}
+function begin(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();}catch(e){}keepAwake();
+ score=0;picks=[];shown=0;streak=0;maxStreak=0;deck=shuf(D.map((_,i)=>i));$('sc').textContent='0';$('cnt').textContent='0';setStreak();running=false;setClock(dur);
+ screen('s-count');let n=3;$('cdn').textContent=n;tone(520,.12);
+ const iv=setInterval(()=>{n--;if(n>0){$('cdn').textContent=n;tone(520,.12);}else{clearInterval(iv);screen('s-play');running=true;lastTick=99;t0=performance.now();tone(880,.2);deal();loop();}},800);}
+function rank(s){if(s>=30)return['رئيس تنفيذي','قرارات سريعة وصحيحة. الشركة بأمان معك.'];if(s>=18)return['مدير عام','مستوى قوي. شوية تركيز وتصير رئيس تنفيذي.'];if(s>=8)return['مدير قسم','بداية حلوة. شوف وين غلطت وارجع.'];return['متدرب واعد','الإدارة تتعلم، وهذا بالضبط اللي ندرسه في التخصص.'];}
+const KEY='m60-board-v2',today=()=>{const n=new Date();return `${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}`;};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
+const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a.slice(-400)));}catch(e){}};
+const todays=()=>load().filter(e=>e.d===today()).sort((a,b)=>b.s-a.s||b.c-a.c||a.id-b.id);
+function board(){const all=todays(),top=all.slice(0,TOP);
+ const html=top.map(e=>`<li class="${e.id===myId?'me':''}"><span>${esc(e.n||'لاعب')}<small>${esc(rank(e.s)[0])} · ${e.c} قرارات</small></span><em>${e.s}</em></li>`).join('');
+ ['1','2'].forEach(k=>{$('lb'+k).innerHTML=html;$('lbe'+k).style.display=top.length?'none':'block';});
+ if(all.length){$('topS').textContent=all[0].s;$('topT').innerHTML=`أعلى نتيجة اليوم${all[0].n?` لـ ${esc(all[0].n)}`:''}.<small>تقدر تكسرها؟ ${all.length===1?'لاعب واحد لعب قبلك':all.length===2?'لاعبين لعبوا قبلك':all.length+' لاعبين لعبوا قبلك'}.</small>`;}
+ else{$('topS').textContent='—';$('topT').innerHTML='ما أحد لعب اليوم للحين.<small>كن أول مدير على اللوحة.</small>';}}
+function finish(){running=false;cancelAnimationFrame(raf);busy=true;clock.classList.remove('late');document.body.classList.remove('hurry');setClock(0);tone(330,.6,'triangle');try{wake&&wake.release();}catch(e){}
+ const good=picks.filter(p=>p.best).length,[rt,rp]=rank(score);
+ $('tot').textContent=score;$('rk').textContent=rt;$('rkp').textContent=rp;
+ $('n1').textContent=picks.length;$('n2').textContent=good;$('n3').textContent=maxStreak;
+ const wrong=picks.filter(p=>!p.best);
+ $('rev').innerHTML=wrong.map(p=>`<li class="${p.p>0?'p1':''}"><b>${esc(p.d[1])}</b><span class="y">اخترت: ${esc(p.c)} <em>(${p.pts>0?'+':'−'}${Math.abs(p.pts)})</em></span><span class="bst">قرار المدير: ${esc(p.d[2])}</span><small>${esc(p.d[5])} · تتعلمه في ${esc(p.d[6])}</small></li>`).join('')||(picks.length?'<li class="ok"><b>ولا غلطة! كل قراراتك قرار مدير.</b><small>جرّب تكون أسرع المرة الجاية.</small></li>':'<li><b>ما اتخذت أي قرار.</b><small>المدير اللي ما يقرر يخسر.</small></li>');
+ $('revBtn').style.display='';
+ myId=Date.now();saved=false;const all=load();all.push({id:myId,n:'',s:score,c:picks.length,d:today()});store(all);
+ const list=todays(),pos=list.findIndex(e=>e.id===myId)+1,lead=list[0];
+ $('pl').textContent=pos;
+ $('pl2').textContent=pos===1?(list.length>1?`من ${list.length} لاعب. أنت الأول اليوم!`:'أول لاعب اليوم!'):`من ${list.length} لاعب · ناقصك ${lead.s-score+1} عشان تصير الأول`;
+ const inTop=pos<=TOP;$('nmBox').classList.toggle('on',inTop);$('nmBox').classList.remove('done');$('nm').value='';$('nmSave').disabled=false;
+ $('nmL').textContent=pos===1?'أنت رقم 1 اليوم! اكتب اسمك للوحة الشرف':'دخلت العشرة الأوائل! اكتب اسمك للوحة الشرف';
+ $('nmP').textContent='بعدها اكتب نفس الاسم والنقاط على ورقة والصقها في سطرك على اللوحة الكبيرة.';
+ $('who').textContent='انتهى الوقت';
+ board();screen('s-end');armIdle();}
+function saveName(){const v=$('nm').value.trim().slice(0,20);if(!v||saved)return;const all=load(),e=all.find(x=>x.id===myId);if(e){e.n=v;store(all);}saved=true;$('nm').blur();
+ $('nmSave').disabled=true;$('nmBox').classList.add('done');$('nmL').textContent=`تم يا ${v}! الحين اكتب اسمك ونقاطك على ورقة والصقها في سطرك على اللوحة.`;$('who').textContent=`${v}، انتهى الوقت`;board();idle=IDLE;showIdle();}
+function showIdle(){$('nx').textContent=`(${idle})`;}
+function armIdle(){idle=IDLE;showIdle();clearInterval(idleIv);idleIv=setInterval(()=>{if(document.activeElement===$('nm')||$('ov').classList.contains('on'))return;idle--;showIdle();if(idle<=0)nextPlayer();},1000);}
+function nextPlayer(){clearInterval(idleIv);if($('nm').value.trim()&&!saved)saveName();myId=0;board();screen('s-start');}
+let starting=false;function go(){if(starting)return;starting=true;setTimeout(()=>starting=false,4000);begin();}
+$('goBtn').addEventListener('click',go);
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.j);});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(running&&['1','2','3'].includes(e.key))pick(+e.key-1);});
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{if($('s-end').classList.contains('on')){idle=IDLE;showIdle();}}));
+$('nmSave').addEventListener('click',saveName);
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();}});
+$('again').addEventListener('click',nextPlayer);
+$('revBtn').addEventListener('click',()=>$('revH').scrollIntoView({behavior:'smooth'}));
+// host menu: long press on the logo
+let lp=0;const lg=$('logo');
+lg.addEventListener('pointerdown',()=>{clearTimeout(lp);lp=setTimeout(()=>{if(!running){$('ov').classList.add('on');$('gx').focus();}},800);});
+['pointerup','pointerleave','pointercancel'].forEach(t=>lg.addEventListener(t,()=>clearTimeout(lp)));
+lg.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.key==='h'&&e.ctrlKey&&e.shiftKey&&!running){$('ov').classList.add('on');}});
+document.querySelectorAll('#durs button').forEach(b=>b.addEventListener('click',()=>{dur=+b.dataset.d;try{localStorage.setItem('m60-dur',dur);}catch(e){}syncSettings();setClock(dur);}));
+document.querySelectorAll('#snds button').forEach(b=>b.addEventListener('click',()=>{sound=b.dataset.s==='1';try{localStorage.setItem('m60-snd',sound?'1':'0');}catch(e){}syncSettings();}));
+$('fs').addEventListener('click',()=>{try{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);r&&r.catch&&r.catch(()=>{});}}catch(e){}});
+$('gx').addEventListener('click',()=>$('ov').classList.remove('on'));
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')$('ov').classList.remove('on');});
+let armed=false;$('clr').addEventListener('click',()=>{if(!armed){armed=true;$('clr').textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{armed=false;$('clr').textContent='تصفير لوحة اليوم';},4000);return;}const keep=load().filter(e=>e.d!==today());store(keep);armed=false;$('clr').textContent='تم التصفير';board();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)keepAwake();});
+setClock(dur);board();
+}
+</script>
+</body>
+</html>
