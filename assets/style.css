@@ -780,6 +780,7 @@ html[lang="ar"] .logo-en, html[lang="ar"] .seal-ring { font-family: "Fraunces", 
 }
 .board-head { grid-column: span 12; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .board-head h3 { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(28px, 3.6vw, 44px); line-height: 1; }
+.board-link { margin-inline-start: auto; align-self: center; }
 .board-head p { flex-basis: 100%; margin: 0; max-width: 60ch; color: var(--ink-2); }
 .frame {
   position: relative; display: block; overflow: hidden;

@@ -145,6 +145,9 @@
         return '<article class="board">' +
           '<header class="board-head"><h3>' + name + '</h3><span class="card-kicker">' + (b.year || '') +
             (b.concept ? ' · ' + t('brands.concept', 'Concept') : '') + '</span>' +
+            // Optional button, e.g. to try a game that is part of the identity
+            (b.link && b.link.url ? '<a class="btn btn-ink board-link" href="' + b.link.url + '" target="_blank" rel="noopener">' +
+              (tr(b.link.label) || t('proj.visit', 'Visit ↗')) + '</a>' : '') +
             (b.summary ? '<p>' + tr(b.summary) + '</p>' : '') + '</header>' +
           (b.cover ? pic({ src: b.cover, alt: b.name }, 'f-cover') : '') +
           imgs.map(function (im, i) {
