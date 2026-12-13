@@ -346,7 +346,7 @@ function pick(j){if(!running||busy||!cur)return;busy=true;const x=cur.o[j],isBes
  const btn=$('opts').children[j];btn.classList.add(isBest?'pick3':x.p>0?'pick1':'pickm');
  if(!isBest){const bi=cur.o.findIndex(y=>y.k===0);$('opts').children[bi].classList.add('best');}
  const dbl=isBest&&pts>x.p,f=$('flash');
- f.className='flash show'+(dbl?' fx':isBest?'':x.p>0?' f1':' fm');
+ f.className='flash'; // the +3 / -2 message stays hidden: players see their points only at the end
  $('flt').innerHTML=`<bdi>${pts>0?'+':'−'}${Math.abs(pts)}</bdi> ${dbl?'سلسلة <bdi>×2</bdi>':isBest?'قرار مدير':x.p>0?'مقبول':'يخسّر'}`;
  if(dbl){tone(1046,.12);setTimeout(()=>tone(1397,.18),90);}else tone(isBest?1046:x.p>0?660:200,x.p<0?.35:.18,x.p<0?'square':'sine');
  $('sc').textContent=score;$('cnt').textContent=picks.length;setStreak();
